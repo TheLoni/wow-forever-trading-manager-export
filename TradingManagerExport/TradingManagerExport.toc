@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Trading Manager Export
+## Notes: Manually capture one opened auction-sale invoice for local review.
+## Version: 0.1.0
+## SavedVariables: TradingManagerExportDB
+
+TradingManagerExport.lua
