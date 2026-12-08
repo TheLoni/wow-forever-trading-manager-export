@@ -51,9 +51,18 @@ local function readSale(index)
     end
     local quantity = copper(count)
     local gross = copper(bid)
-    if not available(itemName) or type(itemName) ~= "string" or itemName == ""
-        or not quantity or quantity == 0 or not gross then
-        return nil, "incomplete"
+    local missing = {}
+    if not available(itemName) or type(itemName) ~= "string" or itemName == "" then
+        missing[#missing + 1] = "item name"
+    end
+    if not quantity or quantity == 0 then
+        missing[#missing + 1] = "quantity"
+    end
+    if not gross then
+        missing[#missing + 1] = "gross amount"
+    end
+    if #missing > 0 then
+        return nil, "incomplete", missing
     end
     local headerOK, _, _, _, _, incoming = pcall(GetInboxHeaderInfo, index)
     local _, build, _, interface = GetBuildInfo()
@@ -99,9 +108,13 @@ local function exportOpen()
         report("This open letter was already captured.")
         return
     end
-    local record = readSale(index)
+    local record, reason, missing = readSale(index)
     if not record then
-        report("The opened letter has no complete sale data.")
+        if reason == "incomplete" then
+            report("Cannot capture this sale. Missing or unreadable: " .. table.concat(missing, ", ") .. ".")
+        else
+            report("The opened letter has no complete sale data.")
+        end
         return
     end
     if capturedSlots[index] == saleKey(record) then
@@ -137,8 +150,9 @@ local function exportInbox()
     if not saved then return end
     batchExported = true
     local count, other, review, unknown, already = 0, 0, 0, 0, 0
+    local missingCounts = { ["item name"] = 0, quantity = 0, ["gross amount"] = 0 }
     for index = 1, loaded do
-        local record, reason = readSale(index)
+        local record, reason, missing = readSale(index)
         if record then
             if capturedSlots[index] == saleKey(record) then
                 already = already + 1
@@ -150,12 +164,19 @@ local function exportInbox()
             other = other + 1
         elseif reason == "incomplete" then
             review = review + 1
+            for _, field in ipairs(missing) do
+                missingCounts[field] = missingCounts[field] + 1
+            end
         else
             unknown = unknown + 1
         end
     end
     report(("%d captured, %d already captured, %d other, %d incomplete, %d unclassified.")
         :format(count, already, other, review, unknown))
+    if review > 0 then
+        report(("Missing or unreadable fields: item name %d, quantity %d, gross amount %d. A letter can count in several fields.")
+            :format(missingCounts["item name"], missingCounts.quantity, missingCounts["gross amount"]))
+    end
     if review + unknown > 0 then
         report("Review uncaptured sale letters before collecting money. Use Export open sale if needed.")
     end

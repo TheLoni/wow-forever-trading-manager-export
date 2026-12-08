@@ -1,4 +1,4 @@
-# Trading Manager Export 1.0.2
+# Trading Manager Export 1.0.3
 
 Free, standalone World of Warcraft: Forever addon for capturing completed auction sale invoices from the mailbox. The Lua and TOC source is included in full. There are no paid features, in-game ads, donation prompts, accounts or network uploads. The addon is independent of Blizzard Entertainment.
 
@@ -8,7 +8,7 @@ Download the source archive for the tagged version and put the inner TradingMana
 
 ## Capture and export
 
-1. Open a mailbox before collecting sale proceeds. Use the minimap menu's **Export inbox sales** or type /tminbox. The addon checks the loaded inbox on request and summarizes captured, incomplete and unreadable entries.
+1. Open a mailbox before collecting sale proceeds. Use the minimap menu's **Export inbox sales** or type /tminbox. The addon checks the loaded inbox on request and summarizes captured, incomplete and unreadable entries. Version 1.0.3 additionally counts unavailable item names, quantities and gross amounts separately. If a sale is incomplete during bulk capture, open its letter and retry manually.
 2. If a sale was missed, open its letter and use **Export open sale** or /tmexport before collecting it. The addon leaves mail, attachments and auctions for you to handle.
 3. Choose **Reload UI**, type /reload or log out to save the capture list to disk.
 4. Keep your local SavedVariables file private. The companion Python converter reads it without executing Lua. The C# source for the separate Windows converter is also included.
